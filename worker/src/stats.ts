@@ -10,6 +10,7 @@ import type { DiscordRest } from "./rest";
 import { seasonSweep } from "./seasons";
 import { refreshPack } from "./pack";
 import { seenSweep } from "./sightings";
+import { refreshBlacklistPost } from "./blacklist";
 import { audit, getTenant, patchConfig, type Tenant } from "./tenants";
 import { escapeMd, gold } from "./wow";
 
@@ -254,6 +255,8 @@ export async function forgetMe(env: Env, tenant: Tenant, user: string, now: numb
     ).bind(tenant.id, user),
     env.DB.prepare(`DELETE FROM season_payouts WHERE tenant_id = ?1 AND hunter_discord_id = ?2 AND season_id IN ${done}`).bind(tenant.id, user),
     env.DB.prepare("DELETE FROM characters WHERE tenant_id = ?1 AND discord_user_id = ?2").bind(tenant.id, user),
+    // The guild blacklist keeps its names; only who added them is forgotten (spec 5.13).
+    env.DB.prepare("UPDATE blacklist SET added_by = NULL WHERE tenant_id = ?1 AND added_by = ?2").bind(tenant.id, user),
     env.DB.prepare("DELETE FROM hunters WHERE tenant_id = ?1 AND discord_user_id = ?2").bind(tenant.id, user),
     env.DB.prepare(
       `UPDATE kills SET killer_discord_id = NULL, killer_name = NULL, killer_guid = NULL, image_r2_key = NULL
@@ -296,6 +299,10 @@ export async function configure(env: Env, rest: DiscordRest, tenant: Tenant, o: 
   int("unpaid_block_days", 0, 60);
   int("max_open_per_poster", 0, 100);
   int("hunter_ping_min_gold", 0, 1_000_000);
+  if (o.blacklist_channel !== undefined) {
+    if (/^[0-9]{17,20}$/.test(o.blacklist_channel)) patch.blacklist_channel = o.blacklist_channel;
+    else errors.push("`blacklist_channel` must be a channel.");
+  }
   if (o.hunter_role !== undefined) {
     if (/^[0-9]{17,20}$/.test(o.hunter_role)) patch.hunter_role = o.hunter_role;
     else errors.push("`hunter_role` must be a role.");
@@ -317,6 +324,12 @@ export async function configure(env: Env, rest: DiscordRest, tenant: Tenant, o: 
   const fresh = (await getTenant(env.DB, tenant.id))!;
   if (patch.reward_min !== undefined || patch.reward_max !== undefined) await refreshPack(env, rest, fresh, now); // limits travel in the pack
   if (patch.hardcore_min_gold !== undefined) await retagBounties(env, rest, fresh); // add or drop Hardcore on live bounties
+  // A new blacklist channel gets a fresh pinned list.
+  if (patch.blacklist_channel !== undefined && patch.blacklist_channel !== c.blacklist_channel) {
+    await patchConfig(env.DB, fresh.id, { blacklist_message_id: "" });
+    fresh.config.blacklist_message_id = "";
+    await refreshBlacklistPost(env, rest, fresh);
+  }
   if (Object.keys(patch).length || o.hall_of_fame !== undefined) await audit(env.DB, tenant.id, "admin", "config", { ...patch, hall_of_fame: o.hall_of_fame }, now);
   const f = fresh.config;
   return [
@@ -329,6 +342,7 @@ export async function configure(env: Env, rest: DiscordRest, tenant: Tenant, o: 
       `unpaid block: ${f.unpaid_block_days > 0 ? `${f.unpaid_block_days} days` : "off"} · ` +
       `open bounties per poster: ${f.max_open_per_poster > 0 ? f.max_open_per_poster : "no limit"}`,
     `Stacking: ${f.allow_stacking ? "on" : "off"} · weekly recap: ${f.weekly_recap ? "on" : "off"} in ${fresh.hall_of_fame_ch ? `<#${fresh.hall_of_fame_ch}>` : `<#${fresh.bounty_line_ch}>`}`,
+    `Guild blacklist: ${f.blacklist_channel ? `kept pinned in <#${f.blacklist_channel}>` : "not pinned anywhere (`blacklist_channel`)"}`,
   ].join("\n");
 }
 
