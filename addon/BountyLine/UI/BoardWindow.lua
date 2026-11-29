@@ -12,7 +12,8 @@ local ROW_H = 26
 local COLS = { { 8, 34 }, { 46, 170 }, { 220, 80 }, { 304, 120 }, { 428, 150 }, { 582, 70 } } -- x, width
 local BOUNTY_HEADS = { "#", L.COL_TARGET, L.COL_REWARD, L.COL_POSTER, L.COL_SEEN, L.COL_EXPIRES }
 local KILL_HEADS = { "#", L.COL_TARGET, L.COL_REWARD, "", L.COL_KILLED, L.COL_SHOT }
-local BLACKLIST_HEADS = { "#", L.COL_NAME, "", "", "", "" }
+local BLACKLIST_HEADS = { "", L.COL_NAME, "", "", L.COL_WARNING, "" }
+local CROSS = "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_7:%d|t" -- the red cross raid icon
 local SORT_KEYS = { "id", "name", "reward", "poster", false, "expires" }
 local FACTION_NAME = { "Alliance", "Horde" }
 local TABS = { { "wanted", L.TAB_WANTED }, { "mine", L.TAB_MINE }, { "kills", L.TAB_KILLS }, { "blacklist", L.TAB_BLACKLIST } }
@@ -186,8 +187,10 @@ local function blacklistRows()
   local rows = {}
   for i, name in ipairs(names) do
     rows[i] = {
-      cells = { i, name },
+      cells = { CROSS:format(18), name, "", "", L.BLACKLIST_STAMP },
       nameColor = { 1, 0.35, 0.35 },
+      -- Blood red, striped, instead of the grey of the other tabs.
+      shade = { 0.45, 0.02, 0.02, i % 2 == 0 and 0.45 or 0.3 },
       tooltip = function(tip)
         tip:SetText(name, 1, 0.35, 0.35)
         tip:AddLine(L.TIP_BLACKLIST, 0.9, 0.9, 0.9, true)
@@ -296,7 +299,13 @@ local function fillTable(t, rows, heads, arrows)
     t.rows[i] = r
     r.data = data
     -- The bounty opened from "View Bounty" is highlighted in gold.
-    if data.focus then r.shade:SetColorTexture(1, 0.82, 0.25, 0.22) else r.shade:SetColorTexture(0, 0, 0, r.stripe) end
+    if data.focus then
+      r.shade:SetColorTexture(1, 0.82, 0.25, 0.22)
+    elseif data.shade then
+      r.shade:SetColorTexture(data.shade[1], data.shade[2], data.shade[3], data.shade[4])
+    else
+      r.shade:SetColorTexture(0, 0, 0, r.stripe)
+    end
     r:SetAlpha(data.dim and 0.5 or 1)
     for col = 1, #COLS do r.cells[col]:SetText(data.cells[col] or "") end
     r.cells[2]:SetTextColor(data.nameColor[1], data.nameColor[2], data.nameColor[3])
@@ -393,7 +402,7 @@ function ns.RefreshBoard()
   local main = frame.main
 
   if black then
-    frame.heading:SetText(L.TAB_BLACKLIST)
+    frame.heading:SetText(CROSS:format(24) .. " " .. L.TAB_BLACKLIST)
     frame.summary:SetText(L.BLACKLIST_SUMMARY)
     main.title:SetText(L.BLACKLIST_TABLE:format(#rows))
     main.empty:SetText(#rows == 0 and (BountyLineDB.pack and L.BLACKLIST_EMPTY or L.FIRST_RUN) or "")
