@@ -11,6 +11,7 @@ import { packSeasons } from "./seasons";
 import { patchConfig, type Tenant } from "./tenants";
 import { allOrNothing, isExpanded, killsWanted, termsOf } from "./terms";
 import { isNameOnly } from "./wanted";
+import { blacklistNames } from "./blacklist";
 
 /** Oldest addon that reads this pack (major*1000 + minor): 0.4 added /bl import. */
 export const MIN_ADDON_VERSION = 4;
@@ -76,9 +77,11 @@ export async function buildPack(env: Env, tenant: Tenant, now: number, packVersi
   }));
   // Open seasons ride in schema 2, written only when there is one: older addons read either.
   const seasons = await packSeasons(env, tenant, now);
+  // The guild blacklist (spec 5.13) rides in schema 5: names only.
+  const blacklist = (await blacklistNames(env, tenant.id)).map((name) => ({ name }));
   const codes = encodePack(
     {
-      schema: wanted.length ? 4 : bountyTerms.length ? 3 : seasons.length ? 2 : 1,
+      schema: blacklist.length ? 5 : wanted.length ? 4 : bountyTerms.length ? 3 : seasons.length ? 2 : 1,
       boardTag: tenant.board_tag,
       packVersion,
       minAddonVersion: MIN_ADDON_VERSION,
@@ -86,9 +89,10 @@ export async function buildPack(env: Env, tenant: Tenant, now: number, packVersi
       rewardMin: tenant.config.reward_min,
       rewardMax: tenant.config.reward_max,
       bounties,
-      ...(seasons.length || bountyTerms.length || wanted.length ? { seasons } : {}),
-      ...(bountyTerms.length || wanted.length ? { bountyTerms } : {}),
-      ...(wanted.length ? { wanted } : {}),
+      ...(seasons.length || bountyTerms.length || wanted.length || blacklist.length ? { seasons } : {}),
+      ...(bountyTerms.length || wanted.length || blacklist.length ? { bountyTerms } : {}),
+      ...(wanted.length || blacklist.length ? { wanted } : {}),
+      ...(blacklist.length ? { blacklist } : {}),
     },
     PACK_PART_LENGTH,
   );

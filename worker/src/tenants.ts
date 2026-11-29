@@ -31,6 +31,9 @@ export const DEFAULT_CONFIG = {
   howto_message_id: "",
   /** The pinned Bounty Pack message(s) in #bounty-line, one per part. */
   pack_message_ids: [] as string[],
+  /** Where the guild blacklist is kept pinned (spec 5.13), and that message. "" = not posted. */
+  blacklist_channel: "",
+  blacklist_message_id: "",
 };
 
 /** Forum tags (spec Section 8.1): one per bounty status, plus Hardcore for big bounties. */

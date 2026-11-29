@@ -88,6 +88,7 @@ export const COMMANDS = [
           { type: OptionType.BOOLEAN, name: "allow_stacking", description: "Let several players add gold to one bounty" },
           { type: OptionType.BOOLEAN, name: "weekly_recap", description: "Post the Sunday recap" },
           { type: OptionType.CHANNEL, name: "hall_of_fame", description: "Channel for the weekly recap", channel_types: [ChannelType.GUILD_TEXT] },
+          { type: OptionType.CHANNEL, name: "blacklist_channel", description: "Channel where the guild blacklist is kept pinned", channel_types: [ChannelType.GUILD_TEXT] },
         ],
       },
       {
@@ -150,6 +151,26 @@ export const COMMANDS = [
         type: OptionType.SUB_COMMAND,
         name: "wanted",
         description: "Put a bounty on an enemy you only know by name (no addon needed): opens a form",
+      },
+      {
+        type: OptionType.SUB_COMMAND,
+        name: "blacklist",
+        description: "The guild blacklist: same-faction players guildies are warned about in game",
+        options: [
+          {
+            type: OptionType.STRING,
+            name: "action",
+            description: "What to do",
+            required: true,
+            choices: [
+              { name: "add: put names on it", value: "add" },
+              { name: "remove: take names off (whoever added them, officers, admins)", value: "remove" },
+              { name: "list: show it", value: "list" },
+            ],
+          },
+          { type: OptionType.STRING, name: "name", description: "Full names as the game shows them; several separated by commas", required: false, max_length: 1000 },
+          { type: OptionType.STRING, name: "reason", description: "Why (shown on Discord only, never in game)", required: false, max_length: 100 },
+        ],
       },
       {
         type: OptionType.SUB_COMMAND,

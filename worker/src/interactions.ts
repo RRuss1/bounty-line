@@ -15,6 +15,7 @@ import type { DiscordRest, ForumTag } from "./rest";
 import { audit, boardCounts, FORUM_TAGS, getTenant, patchConfig, upsertTenant, type ForumTagKey, type Tenant } from "./tenants";
 import { VERSION } from "./version";
 import { postWanted, WANTED_FORM, wantedForm, wantedFromForm } from "./wanted";
+import { blacklistCommand } from "./blacklist";
 import { gold } from "./wow";
 
 export { VERSION };
@@ -169,6 +170,15 @@ export async function runCommand(
     case "wanted":
       // No options: Enter opens the form straight away. It is answered in runModal.
       return { reply: { type: ResponseType.MODAL, data: wantedForm() } };
+    case "blacklist":
+      return {
+        defer: async () => {
+          const tenant = await getTenant(env.DB, guildId);
+          if (!tenant) return "This server isn't set up yet.";
+          const user = { id: actorOf(interaction), roles: interaction.member?.roles ?? [], isAdmin: hasAdmin(interaction) };
+          return blacklistCommand(env, rest, tenant, o.action ?? "", o.name ?? "", o.reason ?? "", user, now);
+        },
+      };
     case "submit":
       return { defer: () => submit(interaction, env, rest, guildId, o.code ?? "", now, o.image) };
     default:
