@@ -1,8 +1,9 @@
--- The in-game Bounty Board (/bl, left-click the minimap button). Three tabs:
+-- The in-game Bounty Board (/bl, left-click the minimap button). Four tabs:
 --   Wanted       two tables: Open Seasons (bounties on a whole guild) on top, then open
 --                bounties (pack + pending): reward, poster, last sighting, expiry
 --   My Bounties  the ones you posted
 --   My Kills     your saved kill codes; click one to open its code again
+--   Blacklist    the guild blacklist (spec 5.13): names only, A to Z
 -- Click a column header to sort. Hover a row for details; right-click a wanted row to add gold.
 local _, ns = ...
 local L = ns.L
@@ -11,9 +12,10 @@ local ROW_H = 26
 local COLS = { { 8, 34 }, { 46, 170 }, { 220, 80 }, { 304, 120 }, { 428, 150 }, { 582, 70 } } -- x, width
 local BOUNTY_HEADS = { "#", L.COL_TARGET, L.COL_REWARD, L.COL_POSTER, L.COL_SEEN, L.COL_EXPIRES }
 local KILL_HEADS = { "#", L.COL_TARGET, L.COL_REWARD, "", L.COL_KILLED, L.COL_SHOT }
+local BLACKLIST_HEADS = { "#", L.COL_NAME, "", "", "", "" }
 local SORT_KEYS = { "id", "name", "reward", "poster", false, "expires" }
 local FACTION_NAME = { "Alliance", "Horde" }
-local TABS = { { "wanted", L.TAB_WANTED }, { "mine", L.TAB_MINE }, { "kills", L.TAB_KILLS } }
+local TABS = { { "wanted", L.TAB_WANTED }, { "mine", L.TAB_MINE }, { "kills", L.TAB_KILLS }, { "blacklist", L.TAB_BLACKLIST } }
 local frame
 
 function ns.Ago(t)
@@ -176,6 +178,25 @@ local function killRows()
   return rows
 end
 
+-- The guild blacklist (spec 5.13), A to Z. Reasons stay on Discord.
+local function blacklistRows()
+  local names = {}
+  for _, name in pairs((BountyLineDB.pack or {}).blacklist or {}) do names[#names + 1] = name end
+  table.sort(names, function(a, b) return a:lower() < b:lower() end)
+  local rows = {}
+  for i, name in ipairs(names) do
+    rows[i] = {
+      cells = { i, name },
+      nameColor = { 1, 0.35, 0.35 },
+      tooltip = function(tip)
+        tip:SetText(name, 1, 0.35, 0.35)
+        tip:AddLine(L.TIP_BLACKLIST, 0.9, 0.9, 0.9, true)
+      end,
+    }
+  end
+  return rows
+end
+
 local function makeRow(parent, i)
   local r = CreateFrame("Button", nil, parent)
   r:SetHeight(ROW_H)
@@ -314,7 +335,7 @@ local function build()
   f.seasons = makeTable(c, nil)
   f.main = makeTable(c, function(i)
     local key = SORT_KEYS[i]
-    if f.tab == "kills" or not key then return end
+    if f.tab == "kills" or f.tab == "blacklist" or not key then return end
     if f.sortKey == key then f.sortDesc = not f.sortDesc else f.sortKey, f.sortDesc = key, key == "reward" end
     ns.RefreshBoard()
   end)
@@ -340,17 +361,18 @@ function ns.RefreshBoard()
   local tab = frame.tab
   local pack = BountyLineDB.pack
   local c = frame.content
-  local kills = tab == "kills"
-  local rows = kills and killRows() or bountyRows(tab == "mine")
-  local seasons = kills and {} or seasonRows(tab == "mine")
+  local kills, black = tab == "kills", tab == "blacklist"
+  local single = kills or black -- one table, the whole height
+  local rows = black and blacklistRows() or kills and killRows() or bountyRows(tab == "mine")
+  local seasons = single and {} or seasonRows(tab == "mine")
 
   for key, b in pairs(frame.tabs) do
     if key == tab then b:LockHighlight() else b:UnlockHighlight() end
   end
 
-  -- Two tables on the bounty tabs; the kills tab uses the whole height for one.
-  showTable(frame.seasons, not kills)
-  if kills then
+  -- Two tables on the bounty tabs; the kills and blacklist tabs use the whole height for one.
+  showTable(frame.seasons, not single)
+  if single then
     placeTable(frame.main, c, TOP)
   else
     placeTable(frame.seasons, c, TOP, SEASON_HEIGHT)
@@ -362,12 +384,17 @@ function ns.RefreshBoard()
 
   local arrows = {}
   for i in ipairs(COLS) do
-    arrows[i] = not kills and SORT_KEYS[i] == frame.sortKey and (frame.sortDesc and " v" or " ^") or ""
+    arrows[i] = not single and SORT_KEYS[i] == frame.sortKey and (frame.sortDesc and " v" or " ^") or ""
   end
-  fillTable(frame.main, rows, kills and KILL_HEADS or BOUNTY_HEADS, arrows)
+  fillTable(frame.main, rows, black and BLACKLIST_HEADS or kills and KILL_HEADS or BOUNTY_HEADS, arrows)
   local main = frame.main
 
-  if kills then
+  if black then
+    frame.heading:SetText(L.TAB_BLACKLIST)
+    frame.summary:SetText(L.BLACKLIST_SUMMARY)
+    main.title:SetText(L.BLACKLIST_TABLE:format(#rows))
+    main.empty:SetText(#rows == 0 and (BountyLineDB.pack and L.BLACKLIST_EMPTY or L.FIRST_RUN) or "")
+  elseif kills then
     frame.heading:SetText(L.TAB_KILLS)
     frame.summary:SetText(L.KILLS_SUMMARY:format(#rows))
     main.title:SetText(L.KILLS_TABLE)
@@ -395,7 +422,7 @@ function ns.RefreshBoard()
 end
 
 -- focusId: highlight that bounty's row (from the right-click menu's "View Bounty").
--- tab: "wanted" (default), "mine" or "kills".
+-- tab: "wanted" (default), "mine", "kills" or "blacklist".
 function ns.OpenBoard(focusId, tab)
   frame = frame or build()
   frame.focusId = focusId
