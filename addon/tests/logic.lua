@@ -82,6 +82,7 @@ local function runTimers()
 end
 loadAddon("Comms.lua")
 loadAddon("Detect.lua")
+loadAddon("Blacklist.lua")
 loadAddon("UI/BoardWindow.lua")
 loadAddon("Relay.lua")
 local Codec = ns.Codec
@@ -1152,6 +1153,57 @@ do
   GetPlayerInfoByGUID = function() return "Rogue", "ROGUE", "Orc", "Orc", 2, "Zed", "Other" end
   check("another name never locks it", ns.LockVictim("Player-4395-0000ZED2") == nil)
   GetPlayerInfoByGUID = nil
+end
+
+-- ---------------------------------------------------------------- guild blacklist (spec 5.13)
+do
+  reset() -- the player is Slac Jaw, Alliance
+  serverTime = PACK_TIME
+  local warnings = {}
+  local realWarn = ns.BlacklistWarn
+  ns.BlacklistWarn = function(name) warnings[#warnings + 1] = name end
+  check("a pack with a blacklist is stored", ns.StorePack({
+    packVersion = PACK_TIME - 1, boardTag = "K7QF", discordDisplayName = "Grief", rewardMin = 1, rewardMax = 10000,
+    minAddonVersion = 4, bounties = {}, blacklist = { { name = "Ninja Looter" }, { name = "Ann Lee" }, { name = "Ann Other" } },
+  }))
+  eq("a full name matches, whatever the case", ns.BlacklistMatch("ninja  LOOTER"), "Ninja Looter")
+  eq("a sender-style name matches", ns.BlacklistMatch("Ninja-Looter"), "Ninja Looter")
+  eq("a first name alone matches when only one listed name has it", ns.BlacklistMatch("Ninja"), "Ninja Looter")
+  check("but not when two do", ns.BlacklistMatch("Ann") == nil)
+  check("another surname doesn't match", ns.BlacklistMatch("Ninja Smith") == nil)
+  check("a hidden name never matches", ns.BlacklistMatch(SECRET) == nil)
+
+  eq("an invite from them warns", ns.BlacklistInvite("Ninja-Looter"), "Ninja Looter")
+  GetPlayerInfoByGUID = function() return "Rogue", "ROGUE", "Human", "Human", 2, "Ann", "Lee" end
+  eq("an invite with only a first name: the inviter's GUID gives the full name",
+    ns.BlacklistInvite("Ann", "Player-4395-0000AAAA"), "Ann Lee")
+  GetPlayerInfoByGUID = nil
+  check("an invite from someone else is quiet", ns.BlacklistInvite("Good Friend") == nil)
+  eq("two warnings so far", #warnings, 2)
+
+  -- In a group: each listed member once, until the group ends.
+  local grouped = true
+  IsInGroup = function() return grouped end
+  IsInRaid = function() return false end
+  GetNumSubgroupMembers = function() return 2 end
+  units.party1 = { guid = "Player-4395-00000001", name = "Ninja", surname = "Looter", faction = "Alliance", player = true }
+  units.party2 = { guid = "Player-4395-00000002", name = "Good", surname = "Friend", faction = "Alliance", player = true }
+  warnings = {}
+  local hits = ns.BlacklistGroup()
+  check("a listed groupmate is warned about", #hits == 1 and hits[1] == "Ninja Looter" and warnings[1] == "Ninja Looter")
+  eq("only once while the group lasts", #ns.BlacklistGroup(), 0)
+  grouped = false
+  ns.BlacklistGroup()
+  grouped = true
+  eq("a new group warns again", #ns.BlacklistGroup(), 1)
+  units.party1.faction = "Horde"
+  grouped = false
+  ns.BlacklistGroup()
+  grouped = true
+  eq("someone of that name on the other faction isn't them", #ns.BlacklistGroup(), 0)
+  units.party1, units.party2 = nil, nil
+  IsInGroup, IsInRaid, GetNumSubgroupMembers = nil, nil, nil
+  ns.BlacklistWarn = realWarn
 end
 
 print(("%d passed, %d failed"):format(passed, failed))

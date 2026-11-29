@@ -15,6 +15,8 @@
 
 **Only have a name?** Anyone in your Discord can type `/bl wanted` and fill in a short form (name, faction, gold) with no addon at all. Bounty Line marks that player the first time a guildie sees them in game, and kills on it go to your officers.
 
+**Guild blacklist.** Anyone in your Discord can put a same-faction player on the guild blacklist with `/bl blacklist`. Everyone with Bounty Line is warned when that player invites them, joins their group, or is under their mouse. Bounty Line only warns: it never declines or kicks for you.
+
 ## Open Season: a bounty on a whole guild
 
 Put a price on **every member of an enemy guild**. Right-click one of them → **Set Bounty…** and pick **Their guild** instead of **This player**. You choose:
@@ -57,6 +59,7 @@ You don't need to remember any of these: **right-click the minimap button** for 
 | `/bl sync` | Share your Bounty Pack with the guild now |
 | `/bl list` | Show open bounties in chat |
 | `/bl seasons` | Show the Open Seasons that are running |
+| `/bl blacklist` | Show the guild blacklist |
 | `/bl last` | Show your last code again |
 | `/bl link` | Link your character to your Discord account so kills are credited to you |
 | `/bl test` | Practice run: stamp, screenshot and kill code on a pretend target |

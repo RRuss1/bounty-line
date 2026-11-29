@@ -153,6 +153,7 @@ local COMMANDS = {
     ns.Debug()
   end,
   seasons = function() ns.PrintSeasons() end,
+  blacklist = function() ns.PrintBlacklist() end,
   season = function() ns.PrintSeasons() end,
   version = function()
     ns.Print(L.VERSION:format(ns.AddonVersion() or L.VERSION_DEV, ns.Codec.PREFIX))

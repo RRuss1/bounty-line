@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.6 (unreleased)
+
+- **Guild blacklist** (spec 5.13). Anyone on Discord adds same-faction players with `/bl blacklist action: add name: reason:` (several names separated by commas); whoever added a name, an officer or an admin takes it off; `action: list` shows it. In game, guildies are warned with "*Name* is on the guild blacklist" when one invites them, is in their group (once per group), and in tooltips. Reasons stay on Discord. `/bl blacklist` in game (and the minimap menu) prints the list.
+- Code format: packs schema 5 (blacklist names, written only when the list has one). Older addons read the new packs and ignore the list.
+
+### Deployer notes
+
+- Migration `0011_blacklist.sql` runs on deploy. Optional: `/bl config blacklist_channel: #your-channel` keeps the list pinned there (the bot needs Send Messages and Pin Messages in it). Guildies need Bounty Line 0.9.6 for the warnings.
+
 ## v0.9.5: /bl wanted form, no relay screenshots while zoning
 
 - **`/bl wanted` opens a form** as soon as you press Enter: first name, last name, faction (a dropdown, Alliance picked to start) and gold, which takes `1,000` and `2.5k`. Bot only: no addon update.
