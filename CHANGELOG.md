@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.8 (unreleased)
+
+- Board window: the tables now start below the heading and its description, however tall those come out. The Blacklist tab's heading icon pushed its description into the table title; a long description on any tab would have done the same.
+
 ## v0.9.7: blacklist channel prompts, styled Blacklist tab
 
 - **Blacklist channel prompts.** A new post in the blacklist channel that starts with a name ("Dano Fury. Needs on all BoE's") gets a reply: "⛔ Add **Dano Fury** to the guild blacklist?" with **Add** and **Not a name**. Anyone can click; nothing is added without a click, and the rest of the post becomes the Discord-only reason. Bot only.
