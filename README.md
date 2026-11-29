@@ -63,6 +63,7 @@ The addon learns which guild an enemy is in by seeing them (nameplate, target or
 | `/bl options` | Settings (alerts, sounds, skull, sync and more) |
 | `/bl mark` | Set a bounty on your target (same as right-click → Set Bounty…) |
 | `/bl import` | Paste a Bounty Pack from Discord |
+| `/bl blacklist` | Show the guild blacklist. You're warned when someone on it invites you, is in your group, or is under your mouse |
 | `/bl list` | Print the open bounties |
 | `/bl last` | Re-open your last kill code |
 | `/bl link` | Link your character to your Discord account |
@@ -116,6 +117,7 @@ Click **Sync fork** on GitHub. Your deploy workflow applies database migrations 
 | Command | Who | Does |
 |---|---|---|
 | `/bl submit` | Anyone | Paste a code (and attach the screenshot for kills) if chat pasting doesn't work |
+| `/bl blacklist action: name: reason:` | Anyone adds (several names separated by commas); whoever added a name, officers or admins remove it | The **guild blacklist** of same-faction players. Guildies with Bounty Line are warned in game: "*Name* is on the guild blacklist". The reason shows on Discord only. `/bl config blacklist_channel:` keeps the list pinned in a channel |
 | `/bl wanted` | Anyone | Put a bounty on an enemy you only know by name, no addon needed. It opens a form: first name, last name, faction, gold. Guildies' addons mark them the first time someone sees them; kills on it always go to the officers, and the first approved kill locks it to that player |
 | `/bl pack` | Anyone | Post and pin a fresh Bounty Pack at the bottom of `#bounty-line` (the old one is removed) |
 | `/bl leaderboard` | Anyone | Top hunters, most wanted, biggest payers |

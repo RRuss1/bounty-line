@@ -120,13 +120,18 @@ function ns.StorePack(p)
       bounties[lock.guid] = ns.LockedCopy(w, lock.classID, lock.name)
     end
   end
+  -- The guild blacklist (pack schema 5, spec 5.13): same-faction names, keyed for matching.
+  local blacklist = {}
+  for _, e in ipairs(p.blacklist or {}) do
+    if e.name ~= "" then blacklist[ns.NameKey(e.name)] = e.name end
+  end
   -- Open seasons (pack schema 2), keyed by guild. Older packs have none.
   local seasons, seasonCount = ns.SeasonsFromPack(p.seasons, now)
   db.pack = {
     version = p.packVersion, boardTag = p.boardTag, discordName = p.discordDisplayName,
     rewardMin = p.rewardMin, rewardMax = p.rewardMax, minAddon = p.minAddonVersion,
     bounties = bounties, count = count, codes = p.codes, seasons = seasons, seasonCount = seasonCount,
-    wanted = wanted,
+    wanted = wanted, blacklist = blacklist,
   }
   -- Seasons a guildie just declared that the pack now lists, or that timed out.
   for key, pend in pairs(db.pendingSeasons or {}) do

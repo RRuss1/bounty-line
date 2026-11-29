@@ -24,6 +24,7 @@ Comms.lua
 Core.lua
 Menu.lua
 Detect.lua
+Blacklist.lua
 Kills.lua
 Debug.lua
 UI\Window.lua
