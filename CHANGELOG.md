@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.7 (unreleased)
+
+- **Blacklist channel prompts.** A new post in the blacklist channel that starts with a name ("Dano Fury. Needs on all BoE's") gets a reply: "⛔ Add **Dano Fury** to the guild blacklist?" with **Add** and **Not a name**. Anyone can click; nothing is added without a click, and the rest of the post becomes the Discord-only reason. Bot only.
+- **Blacklist tab restyled:** the red cross raid icon on each row and in the heading, blood-red rows, a DO NOT GROUP column. Blank column headers no longer show a red marker (Blacklist and My Kills), and the description fits on one line.
+
 ## v0.9.6: guild blacklist
 
 - **Guild blacklist** (spec 5.13). Anyone on Discord adds same-faction players with `/bl blacklist action: add name: reason:` (several names separated by commas); whoever added a name, an officer or an admin takes it off; `action: list` shows it. In game, guildies are warned with "*Name* is on the guild blacklist" when one invites them, is in their group (once per group), and in tooltips. Reasons stay on Discord. `/bl blacklist` in game (and the minimap menu) opens the list in the board window's new **Blacklist** tab.

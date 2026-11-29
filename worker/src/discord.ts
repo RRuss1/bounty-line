@@ -44,6 +44,8 @@ export interface Interaction {
   channel_id?: string;
   member?: { user?: { id: string; username?: string; global_name?: string | null }; nick?: string | null; permissions?: string; roles?: string[] };
   user?: { id: string; username?: string; global_name?: string | null };
+  /** buttons: the message the button is on */
+  message?: { id: string; channel_id?: string };
   data?: {
     name: string;
     options?: CommandOption[];
