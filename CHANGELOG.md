@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.9.8 (unreleased)
+## v0.9.8: board layout fix
 
 - Board window: the tables now start below the heading and its description, however tall those come out. The Blacklist tab's heading icon pushed its description into the table title; a long description on any tab would have done the same.
 
