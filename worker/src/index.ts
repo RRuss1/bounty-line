@@ -10,6 +10,7 @@ import { reviewKill } from "./kills";
 import { handlePayment } from "./payments";
 import { handleSeasonPayout, reviewSeasonKill } from "./seasons";
 import { relay } from "./relay";
+import { answerPrompt } from "./blacklist";
 import { getTenant } from "./tenants";
 import type { Env } from "./env";
 import { ensureGateway, gatewayState } from "./gateway";
@@ -126,6 +127,27 @@ async function interactions(request: Request, env: Env, ctx: ExecutionContext): 
 
 /** Approve / Deny on a kill claim's proof post. The work runs after a "deferred update". */
 async function buttons(interaction: Interaction & { application_id?: string }, env: Env, ctx: ExecutionContext): Promise<Response> {
+  // The blacklist channel's "Add … to the guild blacklist?" prompt (spec 5.13). Anyone may click.
+  const prompt = /^blk:(add|no):(\d+)$/.exec(interaction.data?.custom_id ?? "");
+  if (prompt) {
+    const tenant = await getTenant(env.DB, interaction.guild_id!);
+    const channelId = interaction.channel_id ?? interaction.message?.channel_id;
+    const promptId = interaction.message?.id;
+    if (!tenant || !channelId || !promptId) return json(reply("That button isn't supported."));
+    const rest = new DiscordRest(env.DISCORD_TOKEN);
+    const appId = interaction.application_id ?? env.DISCORD_APP_ID;
+    const user = interaction.member?.user?.id ?? "unknown";
+    ctx.waitUntil(
+      answerPrompt(env, rest, tenant, prompt[1] as "add" | "no", channelId, promptId, prompt[2]!, user, Math.floor(Date.now() / 1000))
+        .then((r) => {
+          if ("ephemeral" in r) return rest.followup(appId, interaction.token, r.ephemeral);
+          if ("content" in r) return rest.editInteractionReply(appId, interaction.token, r.content, { components: [] });
+          return undefined;
+        })
+        .catch((e) => log(env, "error", "blacklist.prompt_answer_failed", { tenant_id: interaction.guild_id, error: String(e) })),
+    );
+    return json({ type: ResponseType.DEFERRED_UPDATE_MESSAGE });
+  }
   const m = /^(kill|pay|skill|spay):(approve|deny|paid|received|close):(\d+)(?::(\d+))?$/.exec(interaction.data?.custom_id ?? "");
   if (!m) return json(reply("That button isn't supported."));
   const tenant = await getTenant(env.DB, interaction.guild_id!);

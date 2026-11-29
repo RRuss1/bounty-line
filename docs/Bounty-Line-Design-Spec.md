@@ -471,12 +471,13 @@ A list of same-faction players the guild warns each other about (ninja looters, 
 
 - **Adding.** Anyone in the Discord: `/bl blacklist action: add name: reason:`. `name:` takes one full name or several separated by commas ("Bob Smith, Ann Lee"), so an existing channel can be moved over in one go. The reason is optional and shown **only on Discord**. Names are checked like `/bl wanted` names and matched without regard to case or extra spaces; one entry per name.
 - **Removing.** `/bl blacklist action: remove name:` by whoever added that name, an officer or an admin, so nobody can quietly empty the list. `action: list` shows it to anyone.
-- **On Discord.** With `/bl config blacklist_channel:` set, the bot keeps one pinned post there listing every name (and reason), edited in place on each change. The channel's own messages and banter are never read.
+- **On Discord.** With `/bl config blacklist_channel:` set, the bot keeps one pinned post there listing every name (and reason), edited in place on each change.
+- **Posts in that channel** (decided with Rich 2026-11-29): a new post that **starts with two capitalized words** ("Dano Fury. Needs on all BoE's…") gets a reply "⛔ Add **Dano Fury** to the guild blacklist?" with **Add** and **Not a name** buttons. Nothing is added without a click. Anyone may click: **Add** puts the name on (the rest of the post becomes its Discord-only reason) and the prompt says who added it; **Not a name** deletes the prompt. Names already on the list, banter ("Epic 😂", "Guild name checks out"), names typed in lowercase and other channels get no prompt. At most 5 prompts a minute per member. Needs chat reading (not budget mode).
 - **In game.** The list travels in the Bounty Pack (P schema 5: names only), so guild sync and the relay carry it. Matching is local, by full name, own faction only, so it works in dungeons too. The warning text is only "**First Surname** is on the guild blacklist" (raid-warning text, a chat line and the alarm sound), at three moments:
   1. **An invite** from them (`PARTY_INVITE_REQUEST`), shown with the game's own invite popup. The invite isn't declined for you.
   2. **In a group with them**: they join yours or you join theirs (`GROUP_ROSTER_UPDATE`), once per name until you leave the group.
   3. **Tooltip**: a red line "On the guild blacklist" on a player of your faction.
-  `/bl blacklist` in game (or the minimap menu) opens the list in the Bounty Board window's **Blacklist** tab, A to Z. Names are added and removed only on Discord, with the command: the channel's messages are never read.
+  `/bl blacklist` in game (or the minimap menu) opens the list in the Bounty Board window's **Blacklist** tab, A to Z. Names are added and removed only on Discord: with the command, or the Add button under a post in the blacklist channel.
 - **Privacy.** The list stays inside the guild: its Discord, the pack and guild sync. Nothing is ever sent to, or shown to, the players on it, and the addon never acts for the player (no auto-decline, no kick). `/bl forget-me` removes your name as the one who added entries; the entries stay.
 
 ---

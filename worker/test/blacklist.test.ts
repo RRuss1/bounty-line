@@ -1,6 +1,10 @@
 /** The guild blacklist (spec 5.13): /bl blacklist, the pinned list, the pack, forget-me. */
 import { beforeEach, describe, expect, it } from "vitest";
+import { onDispatch, type ChatDeps } from "../src/chat";
 import { decodePack } from "../src/codec";
+import { nameFromPost } from "../src/blacklist";
+import { promptLimiter } from "../src/ratelimit";
+import { DiscordRest } from "../src/rest";
 import type { Env } from "../src/env";
 import { TestD1 } from "./helpers/d1";
 import { call, command, GUILD_A, ids, makeEnv, setupOptions } from "./helpers/env";
@@ -102,5 +106,72 @@ describe("/bl blacklist", () => {
     await call(env, bl(ANN, "add", "Ninja Looter"));
     await call(env, { ...command(GUILD_A, "forget-me", [{ name: "confirm", type: 5, value: "true" }], "0"), member: { user: { id: ANN }, permissions: "0", roles: [] } });
     expect(db.sqlite.prepare("SELECT name, added_by FROM blacklist").all()).toEqual([{ name: "Ninja Looter", added_by: null }]);
+  });
+});
+
+describe("watching the blacklist channel", () => {
+  let seq = 0;
+  const deps = (): ChatDeps => ({ env, rest: new DiscordRest("t"), now: () => 1795200000, later: () => undefined });
+  const post = async (content: string, channel = LIST_CH, author = ANN) => {
+    const id = `6000000000000001${String(++seq).padStart(2, "0")}`;
+    discord.contents.set(id, content);
+    await onDispatch(deps(), "MESSAGE_CREATE", { id, channel_id: channel, guild_id: GUILD_A, content, attachments: [], author: { id: author } });
+    return id;
+  };
+  const prompts = () => discord.calls.filter((c) => c.method === "POST" && c.path === `/channels/${LIST_CH}/messages` && c.body?.components);
+  const click = (customId: string, promptId: string, user = BOB) =>
+    call(env, {
+      type: 3, id: "1", token: "tok", guild_id: GUILD_A, channel_id: LIST_CH, application_id: "400000000000000000",
+      member: { user: { id: user }, permissions: "0", roles: [] }, message: { id: promptId, channel_id: LIST_CH },
+      data: { custom_id: customId, component_type: 2 },
+    });
+
+  beforeEach(async () => {
+    promptLimiter.clear();
+    db.sqlite.prepare("UPDATE tenants SET config_json = json_set(config_json, '$.blacklist_channel', ?)").run(LIST_CH);
+  });
+
+  it("reads a name at the start of a post, and the rest as the reason", () => {
+    expect(nameFromPost("Dano Fury. Needs on all BoE's \"for the drip\"")).toEqual({ name: "Dano Fury", reason: "Needs on all BoE's \"for the drip\"" });
+    expect(nameFromPost("Adrian Sandoval - Priest: extremely weird")).toEqual({ name: "Adrian Sandoval", reason: "Priest: extremely weird" });
+    expect(nameFromPost("Ry Do  instantly started complaining about gear")?.name).toBe("Ry Do");
+    expect(nameFromPost("Mairon Abhorred")).toEqual({ name: "Mairon Abhorred", reason: "" });
+    for (const banter of ["Epic 😂😂", "Guild name checks out", "I thought this was the list", "Run.. run as fast as you can", "beefheart mcmissle and ocean mon", "Lol", "<@123> look"]) {
+      expect(nameFromPost(banter), banter).toBeNull();
+    }
+  });
+
+  it("a post starting with a name gets an Add / Not a name prompt; banter, other channels and names already on it get none", async () => {
+    const id = await post("Dano Fury. Needs on all BoE's");
+    const sent = prompts();
+    expect(sent).toHaveLength(1);
+    expect(String(sent[0]!.body!.content)).toBe("⛔ Add **Dano Fury** to the guild blacklist?");
+    expect(JSON.stringify(sent[0]!.body!.components)).toContain(`blk:add:${id}`);
+    expect((sent[0]!.body!.message_reference as { message_id: string }).message_id).toBe(id);
+    await post("Epic 😂😂");
+    await post("Dano Fury again", ids.line);
+    db.sqlite.prepare("INSERT INTO blacklist (tenant_id, name, name_key) VALUES (?, 'Mairon Abhorred', 'mairon abhorred')").run(GUILD_A);
+    await post("Mairon Abhorred");
+    expect(prompts()).toHaveLength(1);
+    expect(db.sqlite.prepare("SELECT COUNT(*) AS n FROM blacklist").get()).toEqual({ n: 1 }); // nothing added without a click
+  });
+
+  it("Add puts the name on with the post's text as the reason, and says who added it", async () => {
+    const id = await post("Dano Fury. Needs on all BoE's");
+    discord.calls = [];
+    await click(`blk:add:${id}`, "900000000000000001");
+    expect(db.sqlite.prepare("SELECT name, reason, added_by FROM blacklist").all()).toEqual([{ name: "Dano Fury", reason: "Needs on all BoE's", added_by: BOB }]);
+    expect(said()).toContain(`**Dano Fury** is on the guild blacklist (added by <@${BOB}>)`);
+    expect(latestPack().blacklist).toEqual([{ name: "Dano Fury" }]);
+    await click(`blk:add:${id}`, "900000000000000001");
+    expect(said()).toContain("was already on the guild blacklist");
+  });
+
+  it("Not a name deletes the prompt and adds nothing", async () => {
+    const id = await post("Good Luck everyone");
+    discord.calls = [];
+    await click(`blk:no:${id}`, "900000000000000002");
+    expect(discord.calls.some((c) => c.method === "DELETE" && c.path === `/channels/${LIST_CH}/messages/900000000000000002`)).toBe(true);
+    expect(names()).toEqual([]);
   });
 });

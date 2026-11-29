@@ -135,6 +135,16 @@ export class DiscordRest {
   leaveGuild = (guildId: string) => this.request("DELETE", `/users/@me/guilds/${guildId}`);
   editInteractionReply = (appId: string, token: string, content: string, extra: Record<string, unknown> = {}) =>
     this.request("PATCH", `/webhooks/${appId}/${token}/messages/@original`, { content, allowed_mentions: NO_PINGS, ...extra });
+  /** A message with buttons, as a reply (the blacklist channel's "Add …?" prompt). */
+  sendPrompt = (channelId: string, content: string, components: unknown[], replyTo: string) =>
+    this.request<{ id: string }>("POST", `/channels/${channelId}/messages`, {
+      content,
+      components,
+      allowed_mentions: { ...NO_PINGS, replied_user: false },
+      message_reference: { message_id: replyTo, fail_if_not_exists: false },
+    });
+  getMessage = (channelId: string, messageId: string) =>
+    this.request<{ id: string; content?: string }>("GET", `/channels/${channelId}/messages/${messageId}`);
   followup = (appId: string, token: string, content: string) =>
     this.request("POST", `/webhooks/${appId}/${token}`, { content, flags: 64, allowed_mentions: NO_PINGS });
 }

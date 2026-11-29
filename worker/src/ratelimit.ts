@@ -28,5 +28,7 @@ export class RateLimiter {
 export const codeLimiter = new RateLimiter(5, 60_000);
 /** Fresh Bounty Pack posts (/bl pack) per server per minute. Over the limit, the pack is updated in place. */
 export const packLimiter = new RateLimiter(1, 60_000);
+/** "Add … to the guild blacklist?" prompts per user per minute (spec 5.13). Over the limit, no prompt. */
+export const promptLimiter = new RateLimiter(5, 60_000);
 /** Screenshots scanned for a QR code per user per minute. Over the limit, images are simply not scanned. */
 export const imageLimiter = new RateLimiter(6, 60_000);

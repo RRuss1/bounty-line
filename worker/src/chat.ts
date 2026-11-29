@@ -8,9 +8,10 @@ import type { Attachment } from "./kills";
 import { isAllowedGuild } from "./discord";
 import type { Env } from "./env";
 import { log } from "./log";
-import { codeLimiter, imageLimiter } from "./ratelimit";
+import { codeLimiter, imageLimiter, promptLimiter } from "./ratelimit";
 import type { DiscordRest } from "./rest";
 import { getTenant } from "./tenants";
+import { nameFromPost, promptFromPost } from "./blacklist";
 
 export const ERROR_REPLY_TTL_MS = 60_000;
 /** Screenshots above this size are not scanned for a QR code (same limit as src/qr.ts). */
@@ -74,11 +75,21 @@ async function onMessage(deps: ChatDeps, m: MessageCreate): Promise<void> {
   const codes = extractCodes(m.content ?? "");
   // No code in the text: a screenshot may carry the kill code as a QR code. A pasted code always wins.
   const shot = codes.length === 0 ? (m.attachments ?? []).find(isScreenshot) : undefined;
-  if (codes.length === 0 && !shot) return;
+  // A post that starts with a name may be for the blacklist channel (spec 5.13).
+  const named = codes.length === 0 && nameFromPost(m.content ?? "") !== null;
+  if (codes.length === 0 && !shot && !named) return;
 
-  // 2. Only #bounty-line counts.
+  // 2. The blacklist channel: offer to add the name. Otherwise only #bounty-line counts.
   const tenant = await getTenant(env.DB, m.guild_id!);
-  if (!tenant || m.channel_id !== tenant.bounty_line_ch) return;
+  if (!tenant) return;
+  if (named && tenant.config.blacklist_channel && m.channel_id === tenant.config.blacklist_channel) {
+    if (!promptLimiter.allow(`${tenant.id}:${m.author.id}`)) return;
+    await promptFromPost(env, rest, tenant, m.channel_id, m.id, m.content ?? "").catch((e) =>
+      log(env, "warn", "blacklist.prompt_failed", { tenant_id: tenant.id, error: String(e) }),
+    );
+    return;
+  }
+  if (m.channel_id !== tenant.bounty_line_ch) return;
 
   // 3. Screenshots: scan for the QR code. People post ordinary pictures too, so anything
   //    that isn't a kill screenshot (or is over the scan limit) is silently left alone.

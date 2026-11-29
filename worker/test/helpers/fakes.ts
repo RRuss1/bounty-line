@@ -17,6 +17,8 @@ export class FakeDiscord {
   messages = new Set<string>();
   /** Screenshot bytes served at cdn.discordapp.com URLs. */
   images = new Map<string, Uint8Array>();
+  /** Message text by id, for GET /channels/:id/messages/:id (the blacklist prompt reads its post). */
+  contents = new Map<string, string>();
   fail: Partial<Record<"forumPatch" | "threads" | "pin" | "send" | "role", number>> = {};
   private next = 900000000000000000n;
 
@@ -75,6 +77,10 @@ export class FakeDiscord {
       const id = this.newId();
       this.messages.add(id);
       return ok({ id });
+    }
+    if (method === "GET" && (m = /^\/channels\/\d+\/messages\/(\d+)$/.exec(path))) {
+      const content = this.contents.get(m[1]!);
+      return content === undefined ? status(404) : ok({ id: m[1], content });
     }
     if (method === "PATCH" && (m = /^\/channels\/\d+\/messages\/(\d+)$/.exec(path))) return this.messages.has(m[1]!) ? ok({ id: m[1] }) : status(404);
     if (method === "PUT" && /\/messages\/pins\//.test(path)) return this.fail.pin ? status(this.fail.pin) : noContent();
