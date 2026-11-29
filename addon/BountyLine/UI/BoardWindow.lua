@@ -287,7 +287,10 @@ local function showTable(t, shown)
 end
 
 local function fillTable(t, rows, heads, arrows)
-  for i, h in ipairs(t.heads) do h.text:SetText(heads[i] .. (arrows and arrows[i] or "")) end
+  for i, h in ipairs(t.heads) do
+    h.text:SetText(heads[i] .. (arrows and arrows[i] or ""))
+    h:SetShown(heads[i] ~= "") -- a blank column: no title, no marker
+  end
   for i, data in ipairs(rows) do
     local r = t.rows[i] or makeRow(t.list, i)
     t.rows[i] = r
