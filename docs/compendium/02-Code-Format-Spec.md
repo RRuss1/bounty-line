@@ -194,6 +194,8 @@ Pack entry:
 | rewardGold | u32 |
 | posterName | vstr |
 | expiresAt | u32 |
+
+**Schema 5** appends, after the wanted-by-name entries (an empty list when none), a `u16` count and that many **guild blacklist** names (design spec 5.13), each a `vstr` (full name as typed). Reasons stay on Discord. The Worker writes schema 5 only when the list has a name.
 | Field | Type |
 |---|---|
 | seasonId | u32 |
@@ -340,7 +342,7 @@ Structure:
 
 Packs are decode-only in Lua; their frozen codes are byte-exact only for the pinned `fflate` version. The actual file also has `adler32`, `forwardCompat`, `packs` (multi-part cases) and `encodeErrors` sections.
 
-`forwardCompat` holds codes from a schema newer than any shipped one. When `K` schema 2 became real (Open Season), its entry moved from a made-up "K schema 2" to "K schema 3"; when K and P schema 3 became real (bounty terms), the entries moved to schema 4, and a B schema 3 entry was added; when P schema 4 became real (bounties by name), the P entry moved to schema 5. No shipped code changed meaning: no addon ever wrote those schemas before.
+`forwardCompat` holds codes from a schema newer than any shipped one. When `K` schema 2 became real (Open Season), its entry moved from a made-up "K schema 2" to "K schema 3"; when K and P schema 3 became real (bounty terms), the entries moved to schema 4, and a B schema 3 entry was added; when P schema 4 became real (bounties by name), the P entry moved to schema 5, and to schema 6 when P schema 5 (the guild blacklist) did. No shipped code changed meaning: no addon ever wrote those schemas before.
 
 The Base32 vectors above other than the empty and single-byte cases should be double-checked by the reference implementation before freezing.
 

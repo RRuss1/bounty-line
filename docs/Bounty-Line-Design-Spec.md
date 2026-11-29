@@ -465,6 +465,20 @@ For a guildie who has only the enemy's name: no addon, or never met them in game
 - **Kills.** A kill on it makes a K code (schema 3) carrying the victim's name. The Bounty Board checks that the name matches, and the claim **always goes to officer review**, whatever the auto-approve setting: the officer checks the name on the screenshot. **Approving locks the bounty to that player's GUID**; a denied claim leaves it name-only.
 - **After locking** it is a normal bounty: paid the normal way, and the next pack lists it with its GUID.
 
+### 5.13 Guild blacklist (warnings about players on your own faction)
+
+A list of same-faction players the guild warns each other about (ninja looters, scammers). Guildies with the addon are warned when one of them invites them, joins their group, or is under their mouse. Decided with Rich on 2026-11-29. It never touches bounties: those stay opposite faction only.
+
+- **Adding.** Anyone in the Discord: `/bl blacklist action: add name: reason:`. `name:` takes one full name or several separated by commas ("Bob Smith, Ann Lee"), so an existing channel can be moved over in one go. The reason is optional and shown **only on Discord**. Names are checked like `/bl wanted` names and matched without regard to case or extra spaces; one entry per name.
+- **Removing.** `/bl blacklist action: remove name:` by whoever added that name, an officer or an admin, so nobody can quietly empty the list. `action: list` shows it to anyone.
+- **On Discord.** With `/bl config blacklist_channel:` set, the bot keeps one pinned post there listing every name (and reason), edited in place on each change. The channel's own messages and banter are never read.
+- **In game.** The list travels in the Bounty Pack (P schema 5: names only), so guild sync and the relay carry it. Matching is local, by full name, own faction only, so it works in dungeons too. The warning text is only "**First Surname** is on the guild blacklist" (raid-warning text, a chat line and the alarm sound), at three moments:
+  1. **An invite** from them (`PARTY_INVITE_REQUEST`), shown with the game's own invite popup. The invite isn't declined for you.
+  2. **In a group with them**: they join yours or you join theirs (`GROUP_ROSTER_UPDATE`), once per name until you leave the group.
+  3. **Tooltip**: a red line "On the guild blacklist" on a player of your faction.
+  `/bl blacklist` in game prints the list.
+- **Privacy.** The list stays inside the guild: its Discord, the pack and guild sync. Nothing is ever sent to, or shown to, the players on it, and the addon never acts for the player (no auto-decline, no kick). `/bl forget-me` removes your name as the one who added entries; the entries stay.
+
 ---
 
 ## 6. Component 2: The Codes
@@ -589,6 +603,7 @@ on MESSAGE_CREATE (channel == tenant.bountyLineChannel, author not a bot):
 | `/bl pack` | Anyone | Post and pin a fresh Bounty Pack in `#bounty-line` and remove the old one (at most once a minute; otherwise the pinned one is updated in place) |
 | `/bl submit code: image:` | Anyone | **Fallback** if pasting doesn't work (same pipeline as chat paste) |
 | `/bl wanted` | Anyone | Put a bounty on an enemy known only by name: opens a form (Section 5.12) |
+| `/bl blacklist action: name: reason:` | Anyone adds and lists; who added it, officers or admins remove | The guild blacklist of same-faction players (Section 5.13) |
 | `/bl cancel id:` | Poster or officer | Cancel an open bounty |
 | `/bl extend id: days:` | Poster, a contributor or officer | Give an open bounty more days (at most 60 days from now) |
 | `/bl hunters` | Anyone | Take or drop the hunter role (`hunter_role`), which is pinged on new big bounties |
@@ -722,6 +737,7 @@ A tiny opt-in companion app could auto-upload. It's parked; Tier 1 never depends
 | Bounties on guildmates | Blocked (implied by opposite-faction rule) | No |
 | Claim own bounty | Blocked | No |
 | One bounty per target | Multiple posters can **stack** gold on the same GUID (shows total); not on a bounty with terms | Stacking on/off |
+| Guild blacklist | Same-faction players guildies are warned about on invite, in a group and in tooltips; never a bounty target (Section 5.13) | `blacklist_channel` for the list post |
 | Bounty by name | `/bl wanted` from Discord: matched by exact full name and faction until an officer approves a kill, which locks it to that player; its kills always go to officer review (Section 5.12) | No |
 | Closing | First approved kill closes the bounty | Expand: up to 10 kills, each paid its share or all by one hunter (Section 5.4c) |
 | Bonuses and restrictions | Zone, class, solo, underdog, rush and insult (`/lol`) bonuses, each paid once; zone, class and solo restrictions (Section 5.4c) | Per bounty, by the poster |
@@ -797,6 +813,13 @@ CREATE TABLE tenants (
 CREATE TABLE characters (                      -- Discord user ↔ WoW character link
   tenant_id TEXT, guid TEXT, name TEXT, discord_user_id TEXT,
   PRIMARY KEY (tenant_id, guid)
+);
+
+CREATE TABLE blacklist (        -- Section 5.13
+  id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT NOT NULL,
+  name TEXT NOT NULL, name_key TEXT NOT NULL,   -- as typed; lowercase for matching
+  reason TEXT, added_by TEXT, created_at INTEGER,
+  UNIQUE (tenant_id, name_key)
 );
 
 CREATE TABLE bounties (
@@ -1204,6 +1227,7 @@ The same packager can upload to **Wago** (`-a <wago-id>`) and **WoWInterface** (
 25. **QR code on the stamp:** ✅ **Verified 2026-11-21** on a real 2560×1440 JPG screenshot: the kill code reads back exactly, from the whole image and from the lower-left region alone. ✅ **Verified in Discord the same day:** a practice screenshot dropped into `#bounty-line` with no text was read by the bot and answered.
 26. **Right-click menus inside dungeons:** reported 2026-11-22: on enemy NPCs in a dungeon the unit menu's submenu did not open, while the same menu in the open world was fine. Unverified cause: our menu hook reading hidden (secret) unit data, or adding a row for a hidden unit. The addon now adds nothing to unit menus in dungeons, raids and scenarios (battlegrounds and arenas still get the section) and checks every unit value for secrecy first. Test: `/bl debugmenu`, then right-click an enemy NPC in a dungeon; the submenus must open and no error may print.
 31. **Relay screenshots while zoning:** reported 2026-11-23: loading into a dungeon with the relay running, the loading screen flashed and never finished. Not reproduced. The likely cause is the relay's QR screenshot (a guildie's bounty, or the sightings report every 5 minutes) firing during the load, since only combat held it back. The addon now shows no QR frame and takes no relay screenshot from `PLAYER_LEAVING_WORLD` / `LOADING_SCREEN_ENABLED` until 5 seconds after `PLAYER_ENTERING_WORLD` and `LOADING_SCREEN_DISABLED`; a code caught by the load waits its turn. Check on Forever which of those events fire (`/bl debugkills` prints them), and zone in and out of instances with the relay on.
+32. **Guild blacklist (Section 5.13):** check on Forever what name `PARTY_INVITE_REQUEST` gives ("First", "First-Surname" or "First Surname"; `/bl debugkills` prints it). The addon turns a dash into a space, and when only a first name comes it warns if exactly one listed name starts with it. Also check that `GROUP_ROSTER_UPDATE` fires on joining a dungeon-finder group.
 30. **Bounties by name (Section 5.12):** the addon compares the typed name with `UnitName`'s first name and surname joined by a space (Section 23 item 12). Check on Forever that a `/bl wanted` bounty on a real enemy locks the first time they're targeted, moused over or seen on a nameplate (a chat line says so), that a player with no surname matches a one-word name, and that a kill on someone never seen locks it: `GetPlayerInfoByGUID` must return their first name, and their surname where retail returns the realm.
 27. **Enemy guild names (Open Season):** ✅ **Verified 2026-11-22** with `/bl debug guild` on a guilded Alliance player: `GetGuildInfo(unit)` returned the guild name ("Honor and Valor"), rank and rank index for both `target` and `nameplate1`, **in and out of combat**, never hidden; tooltip line 2 carries the same name as a fallback. A kill event carries only a GUID, so the addon remembers GUID → guild from targets, mouseover and nameplates. Still open: whether guild names are unique without realms (a clash would merge two guilds under one Open Season).
 21. **Guild roster names:** officers-only pack sync matches the `CHAT_MSG_ADDON` sender against `GetGuildRosterInfo` names by full name or first name. Check on Forever that an officer's pack is accepted and a low rank's is ignored with the setting on.
