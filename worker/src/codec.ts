@@ -265,6 +265,8 @@ export interface BountyPack {
   bountyTerms?: PackTerms[];
   /** Schema 4 only: bounties set by name, not yet locked to a GUID. */
   wanted?: PackWanted[];
+  /** Schema 5 only: the guild blacklist, names only (spec 5.13). */
+  blacklist?: { name: string }[];
 }
 
 export interface PackTerms {
@@ -445,12 +447,13 @@ const LAYOUT: Readonly<Record<CodeType, readonly Field[]>> = {
 const K2: readonly Field[] = [...LAYOUT.K, ["seasonId", "u32"], ["victimName", "vstr", 255], ["guildName", "vstr", 255], ["guildSeen", "u8"]];
 const P2: readonly Field[] = [...LAYOUT.P, ["seasons", "list", PACK_SEASON]];
 const P3: readonly Field[] = [...P2, ["bountyTerms", "list", PACK_TERMS]];
+const P4: readonly Field[] = [...P3, ["wanted", "list", PACK_WANTED]];
 
 export const SCHEMAS: Readonly<Record<CodeType, readonly (readonly Field[])[]>> = {
   B: [LAYOUT.B, [...LAYOUT.B, ["kills", "u8"], ["payout", "u8"], ["days", "u8"], ["terms", "list", TERM_FIELDS]]],
   K: [LAYOUT.K, K2, [...K2, ["killerClassID", "u8"], ["killerLevel", "u8"], ["victimLevel", "u8"], ["facts", "u8"]]],
   L: [LAYOUT.L],
-  P: [LAYOUT.P, P2, P3, [...P3, ["wanted", "list", PACK_WANTED]]],
+  P: [LAYOUT.P, P2, P3, P4, [...P4, ["blacklist", "list", [["name", "vstr", 255]]]]],
   S: [LAYOUT.S, [...LAYOUT.S, ["minKills", "u16"]]],
   W: [LAYOUT.W],
 };

@@ -239,12 +239,15 @@ end
 local K2 = extend(LAYOUT.K, { { "seasonId", "u32" }, { "victimName", "vstr", 255 }, { "guildName", "vstr", 255 }, { "guildSeen", "u8" } })
 local P2 = extend(LAYOUT.P, { { "seasons", "list", PACK_SEASON } })
 local P3 = extend(P2, { { "bountyTerms", "list", PACK_TERMS } })
+local P4 = extend(P3, { { "wanted", "list", PACK_WANTED } })
+-- The guild blacklist (P schema 5, spec 5.13): names only.
+local P5 = extend(P4, { { "blacklist", "list", { { "name", "vstr", 255 } } } })
 
 local SCHEMAS = {
   B = { LAYOUT.B, extend(LAYOUT.B, { { "kills", "u8" }, { "payout", "u8" }, { "days", "u8" }, { "terms", "list", TERM_FIELDS } }) },
   K = { LAYOUT.K, K2, extend(K2, { { "killerClassID", "u8" }, { "killerLevel", "u8" }, { "victimLevel", "u8" }, { "facts", "u8" } }) },
   L = { LAYOUT.L },
-  P = { LAYOUT.P, P2, P3, extend(P3, { { "wanted", "list", PACK_WANTED } }) },
+  P = { LAYOUT.P, P2, P3, P4, P5 },
   S = { LAYOUT.S, extend(LAYOUT.S, { { "minKills", "u16" } }) },
   W = { LAYOUT.W },
 }

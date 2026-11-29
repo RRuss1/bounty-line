@@ -1510,136 +1510,14 @@
         ]
       },
       "code": "BL1-P-F3D67W9P1XTCPSJJVF1ZS0HV7GZNSG9DQWMBAB5NH20R30CHG50NT028GC091KE0RZQNX54SKE9SZBF0B2E535MTK41H5X761374JK2PY152SKRPS5900055DW8V4-0VWX"
-    }
-  ],
-  "forwardCompat": [
-    {
-      "name": "K schema 4 with appended fields and new values: known fields read, rest ignored",
-      "code": "BL1-K-0H5KEMA60000030024NGM6SC7M012AR14D2PE4T8ENQ78SBJ416P6J3NDST6AWK6C5HPA0BB084SY1CT0W102000000000090GK2NZYYNPZEY-0QFF",
-      "type": "K",
-      "fields": {
-        "schema": 4,
-        "boardTag": "K7QF",
-        "bountyId": 12,
-        "victimGUID": "Player-4395-0A1B2C3D",
-        "killerGUID": "Player-4395-01234567",
-        "killerName": "Hunter McHunterface",
-        "killerFaction": 1,
-        "killedAt": 1795295647,
-        "mapID": 1434,
-        "flags": 7,
-        "nonce": 513,
-        "seasonId": 0,
-        "victimName": "",
-        "guildName": "",
-        "guildSeen": 9,
-        "killerClassID": 4,
-        "killerLevel": 38,
-        "victimLevel": 42,
-        "facts": 255
-      }
     },
     {
-      "name": "B schema 3 with appended fields and new values: known fields read, rest ignored",
-      "code": "BL1-B-0D5KEMA6008JP2GV5GYGYHVJD5PPRVVB410Q6T3PCNMPR082581020000E20049B03ZYW488ADP62RS099GQE1CTDC09800GYW00000000000283004021CT00001J0200200000JR1G0000000341000000002B0M01G00001J0C000000006A200200000011G000000000082-0ZJH",
-      "type": "B",
-      "fields": {
-        "schema": 3,
-        "boardTag": "K7QF",
-        "targetGUID": "Player-4395-0A1B2C3D",
-        "targetName": "Grimlok Ashveil",
-        "targetClassID": 1,
-        "targetRaceID": 2,
-        "targetLevel": 42,
-        "targetFaction": 2,
-        "posterFaction": 1,
-        "rewardGold": 900,
-        "posterGUID": "Player-4395-00FFEE11",
-        "posterName": "Slac Jaw",
-        "mapID": 1434,
-        "createdAt": 1795200000,
-        "nonce": 4343,
-        "note": "",
-        "mode": 0,
-        "existingBountyId": 0,
-        "kills": 0,
-        "payout": 9,
-        "days": 3,
-        "terms": [
-          {
-            "kind": 1,
-            "value": 1434,
-            "gold": 200
-          },
-          {
-            "kind": 2,
-            "value": 4,
-            "gold": 150
-          },
-          {
-            "kind": 3,
-            "value": 0,
-            "gold": 50
-          },
-          {
-            "kind": 4,
-            "value": 0,
-            "gold": 75
-          },
-          {
-            "kind": 5,
-            "value": 24,
-            "gold": 100
-          },
-          {
-            "kind": 6,
-            "value": 0,
-            "gold": 25
-          },
-          {
-            "kind": 66,
-            "value": 4,
-            "gold": 0
-          },
-          {
-            "kind": 67,
-            "value": 0,
-            "gold": 0
-          }
-        ]
-      }
-    },
-    {
-      "name": "S schema 3 with an appended field and new kind: known fields read, rest ignored",
-      "code": "BL1-S-0D5KEMA61X46YVKFE8G62VK441B62V3FE80G42800001J0000Z80600H5C0FZVGH119PRRB341562XVB02A0044J00000000003G2-1NYF",
-      "type": "S",
-      "fields": {
-        "schema": 3,
-        "boardTag": "K7QF",
-        "guildName": "Honor and Valor",
-        "guildFaction": 1,
-        "posterFaction": 2,
-        "kind": 9,
-        "perKillGold": 25,
-        "totalGold": 2000,
-        "days": 3,
-        "posterGUID": "Player-4395-00FFEE11",
-        "posterName": "Slac Jaw",
-        "createdAt": 1795200000,
-        "nonce": 4242,
-        "mode": 0,
-        "existingSeasonId": 0,
-        "minKills": 7
-      }
-    },
-    {
-      "name": "P schema 5 with appended data: known fields read, rest ignored",
-      "code": "BL1-P-F3D7AM9Z9Z14053ZDPPVD2GA0A4R9S8P4N8JE4Z3WGG1G9928V9W860QEET0FB9XB9SJVCGS4RZ82WF05FW2AK3GE3S47T529R77W06ZJP0HHX46FFZQXFVQQZVMXBVDKZQFQTQAQ7V5JF3226MVGD4AB13M9H31WH27GVECQM7EW02004MAAGA35W2SKXESWB3CXRG1TSWYH4YXS2YP27JQAH27T6RPMWV3K92XFZMTV1Z8F5227Y1RBW7NQ0P65TRZR3Q7T4TZFRMR149KK9BMPVD0JC10ENXY8D59SQYDR5NJPNVR0EB4BYK2ZGQ10CMGQBZ5RR6MW7B6M0GF6A9KXKSTDW3CCB2T2T6V4BPFNYBY5Y8KKCTR1P1N040T73J8SWJG534800GPNJRMDWT5D8T35FV7RY4NA516SWZY4NKECQ8MSVEHDV81137T9H28MZ3NAFKFYM4N6M0P9JWMGTVT3T03YJFNB622ECQQKJ4M7S04V1V56K7784GNS84G8AH36NS9ZEHEWY8BT5H6FS0F5HY3WPQ0GVQGCDH7BJEER77QYFE2V87SJ6KYAW-0HSQ",
+      "name": "P5 guild blacklist, with everything else",
       "type": "P",
       "fields": {
         "schema": 5,
         "boardTag": "K7QF",
-        "packVersion": 1795303000,
+        "packVersion": 1795304000,
         "minAddonVersion": 1002,
         "discordDisplayName": "Les Chasseurs de Primes ⚔",
         "rewardMin": 1,
@@ -1781,6 +1659,320 @@
             "rewardGold": 10000,
             "posterName": "",
             "expiresAt": 1796600000
+          }
+        ],
+        "blacklist": [
+          {
+            "name": "Ninja Looter"
+          },
+          {
+            "name": "Zoë Scamwell"
+          }
+        ]
+      },
+      "code": "BL1-P-F3D7AMDX9R14244Y7CYEA5040G90KK9PGS2ATK4CJP4R4M927Z8NRRK1CEB670F3JSDV6XT8CYM7G0K3R4NZG4H6B1CFJ46TN2ARA3Z0XH8H10VEP4XKQWVXPFFKETTMYV78YQBXYCGF56DF6AFS8EPMYXCNZYN4S749JX3TK1XHVQR1G0350J220JHHH95PJVSXQYW92EP77RCJ8EZQ7GRWNVMRHYMEBAEDNS4M1VEBBDS1MBHRGHKG7NDH6VA9GC7B3Q1YWZZ3AXW2G14H6EC5CJXDSXZG89NFCD38A6DVK6AXCH3XW0APJ1YSBF0MJC3N552EQC9K8E3DP8M0MCMZAA9H2VT9RWK5C834SYB65R368Z1N1SJJM8P3R889YPDE90KJ44TP8G0E1FB4S8ZSM8T4CMXZQPHP67C5N7TRZE4DBDAK8RT7EKG3A9535T9VX9JYVN8ZJFTMMN6G1N9J2V0KVAGSCE69YXARR3HNXWCGN5H812G1XDW385Y3BEQ1GGN06HAT7SK93358FTNN7BVG72HZ6EBYJ4MWW33XST62K61SQZBT0GYNCXXW5RJNA8EGB8Y48PHPXM6HHSSZ8K2RGJ0-1ANT"
+    },
+    {
+      "name": "P5 guild blacklist only",
+      "type": "P",
+      "fields": {
+        "schema": 5,
+        "boardTag": "K7QF",
+        "packVersion": 1795304100,
+        "minAddonVersion": 1000,
+        "discordDisplayName": "WoW Forever",
+        "rewardMin": 1,
+        "rewardMax": 10000,
+        "bounties": [],
+        "seasons": [],
+        "bountyTerms": [],
+        "wanted": [],
+        "blacklist": [
+          {
+            "name": "Ninja Looter"
+          }
+        ]
+      },
+      "code": "BL1-P-F3D67X9P1XTCPSPJBB1FS0HV7GZNSG9DQWMBAB5NH20R30CHG50NT0288C0273TZCSF5D8M29XZ7WJBA2405CKRC60-0A7V"
+    }
+  ],
+  "forwardCompat": [
+    {
+      "name": "K schema 4 with appended fields and new values: known fields read, rest ignored",
+      "code": "BL1-K-0H5KEMA60000030024NGM6SC7M012AR14D2PE4T8ENQ78SBJ416P6J3NDST6AWK6C5HPA0BB084SY1CT0W102000000000090GK2NZYYNPZEY-0QFF",
+      "type": "K",
+      "fields": {
+        "schema": 4,
+        "boardTag": "K7QF",
+        "bountyId": 12,
+        "victimGUID": "Player-4395-0A1B2C3D",
+        "killerGUID": "Player-4395-01234567",
+        "killerName": "Hunter McHunterface",
+        "killerFaction": 1,
+        "killedAt": 1795295647,
+        "mapID": 1434,
+        "flags": 7,
+        "nonce": 513,
+        "seasonId": 0,
+        "victimName": "",
+        "guildName": "",
+        "guildSeen": 9,
+        "killerClassID": 4,
+        "killerLevel": 38,
+        "victimLevel": 42,
+        "facts": 255
+      }
+    },
+    {
+      "name": "B schema 3 with appended fields and new values: known fields read, rest ignored",
+      "code": "BL1-B-0D5KEMA6008JP2GV5GYGYHVJD5PPRVVB410Q6T3PCNMPR082581020000E20049B03ZYW488ADP62RS099GQE1CTDC09800GYW00000000000283004021CT00001J0200200000JR1G0000000341000000002B0M01G00001J0C000000006A200200000011G000000000082-0ZJH",
+      "type": "B",
+      "fields": {
+        "schema": 3,
+        "boardTag": "K7QF",
+        "targetGUID": "Player-4395-0A1B2C3D",
+        "targetName": "Grimlok Ashveil",
+        "targetClassID": 1,
+        "targetRaceID": 2,
+        "targetLevel": 42,
+        "targetFaction": 2,
+        "posterFaction": 1,
+        "rewardGold": 900,
+        "posterGUID": "Player-4395-00FFEE11",
+        "posterName": "Slac Jaw",
+        "mapID": 1434,
+        "createdAt": 1795200000,
+        "nonce": 4343,
+        "note": "",
+        "mode": 0,
+        "existingBountyId": 0,
+        "kills": 0,
+        "payout": 9,
+        "days": 3,
+        "terms": [
+          {
+            "kind": 1,
+            "value": 1434,
+            "gold": 200
+          },
+          {
+            "kind": 2,
+            "value": 4,
+            "gold": 150
+          },
+          {
+            "kind": 3,
+            "value": 0,
+            "gold": 50
+          },
+          {
+            "kind": 4,
+            "value": 0,
+            "gold": 75
+          },
+          {
+            "kind": 5,
+            "value": 24,
+            "gold": 100
+          },
+          {
+            "kind": 6,
+            "value": 0,
+            "gold": 25
+          },
+          {
+            "kind": 66,
+            "value": 4,
+            "gold": 0
+          },
+          {
+            "kind": 67,
+            "value": 0,
+            "gold": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "S schema 3 with an appended field and new kind: known fields read, rest ignored",
+      "code": "BL1-S-0D5KEMA61X46YVKFE8G62VK441B62V3FE80G42800001J0000Z80600H5C0FZVGH119PRRB341562XVB02A0044J00000000003G2-1NYF",
+      "type": "S",
+      "fields": {
+        "schema": 3,
+        "boardTag": "K7QF",
+        "guildName": "Honor and Valor",
+        "guildFaction": 1,
+        "posterFaction": 2,
+        "kind": 9,
+        "perKillGold": 25,
+        "totalGold": 2000,
+        "days": 3,
+        "posterGUID": "Player-4395-00FFEE11",
+        "posterName": "Slac Jaw",
+        "createdAt": 1795200000,
+        "nonce": 4242,
+        "mode": 0,
+        "existingSeasonId": 0,
+        "minKills": 7
+      }
+    },
+    {
+      "name": "P schema 6 with appended data: known fields read, rest ignored",
+      "code": "BL1-P-F3D7AMDX9R14244Y7C23J181G5245CWD450JP4V3CPH615689WT9EP6RK3JNHR5RWQBER7EJ34N9XG2RY05BX1092SB3X11PD9JY20SRFCAC982VXK7CWZ6ZXKVWTHNAFFKWF3JY7G47VSKBSGHYABQN7GV907K965S2DV9YWSF2EXR0M00H94GGR8M0DADDJQYFCZQ20KNNRE74T3NXWC4VDCXA5FN34TKHCED58DKZTVC4X0WA44EWS3B4AHTJQX5MRSY0Q5VWTVEZCZ940KH1K6Q0RQ5WJ2X3A2YTTHH4WSGQV6GQF02NCHFJABY5YJ0S996XX7X4TKJV5J585357THTCSPYJPT4EJ2YSPYJ1GEPSY4M91ECWN045EJ22VMBBK82W906HK463G8WXET5W526X3N3FXZM5GHV1DBYJ6VQKARARVP0H3PX4VJD8REJAFAAQEXAFW3TND41M1DCCGNR8YTQ1173CYEHCW5RTYY68AGRM0D8C3DWB88P15NBGM82GKTMN3WRCGYAGZNBBDQGGE53ZDRQD68SRR67RBM856C3JFYZN11XARRDV7N56MGN0PNW80D1DV8FK5KN1Z01NFB48EC-0CHW",
+      "type": "P",
+      "fields": {
+        "schema": 6,
+        "boardTag": "K7QF",
+        "packVersion": 1795304000,
+        "minAddonVersion": 1002,
+        "discordDisplayName": "Les Chasseurs de Primes ⚔",
+        "rewardMin": 1,
+        "rewardMax": 10000,
+        "bounties": [
+          {
+            "bountyId": 12,
+            "targetGUID": "Player-4395-0A1B2C3D",
+            "targetName": "Grimlok Ashveil",
+            "targetClassID": 1,
+            "targetFaction": 2,
+            "rewardGold": 500,
+            "posterName": "Slac Jaw",
+            "expiresAt": 1796400000
+          },
+          {
+            "bountyId": 13,
+            "targetGUID": "Player-4395-1B2C3D4E",
+            "targetName": "Mograth Skullsplitter",
+            "targetClassID": 9,
+            "targetFaction": 2,
+            "rewardGold": 10000,
+            "posterName": "Hunter McHunterface",
+            "expiresAt": 1796486400
+          },
+          {
+            "bountyId": 1000,
+            "targetGUID": "Player-11-2C3D4E5F",
+            "targetName": "Zoë Brightblade",
+            "targetClassID": 8,
+            "targetFaction": 1,
+            "rewardGold": 2500,
+            "posterName": "Ælfric Stormcrow",
+            "expiresAt": 1796572800
+          }
+        ],
+        "seasons": [
+          {
+            "seasonId": 7,
+            "guildName": "Honor and Valor",
+            "guildFaction": 1,
+            "kind": 1,
+            "perKillGold": 25,
+            "remainingGold": 1875,
+            "posterName": "Slac Jaw",
+            "expiresAt": 1795804800
+          },
+          {
+            "seasonId": 8,
+            "guildName": "Les Chasseurs ⚔",
+            "guildFaction": 2,
+            "kind": 2,
+            "perKillGold": 0,
+            "remainingGold": 10000,
+            "posterName": "Hunter McHunterface",
+            "expiresAt": 1797619200
+          },
+          {
+            "seasonId": 9,
+            "guildName": "Dawnbreakers",
+            "guildFaction": 1,
+            "kind": 3,
+            "perKillGold": 50,
+            "remainingGold": 0,
+            "posterName": "Ælfric Stormcrow",
+            "expiresAt": 1796409600
+          }
+        ],
+        "bountyTerms": [
+          {
+            "bountyId": 12,
+            "kills": 3,
+            "killsLeft": 2,
+            "payout": 0,
+            "terms": [
+              {
+                "kind": 1,
+                "value": 1434,
+                "gold": 200
+              },
+              {
+                "kind": 2,
+                "value": 4,
+                "gold": 150
+              },
+              {
+                "kind": 3,
+                "value": 0,
+                "gold": 50
+              },
+              {
+                "kind": 4,
+                "value": 0,
+                "gold": 75
+              },
+              {
+                "kind": 5,
+                "value": 24,
+                "gold": 100
+              },
+              {
+                "kind": 6,
+                "value": 0,
+                "gold": 25
+              },
+              {
+                "kind": 66,
+                "value": 4,
+                "gold": 0
+              },
+              {
+                "kind": 67,
+                "value": 0,
+                "gold": 0
+              }
+            ]
+          },
+          {
+            "bountyId": 13,
+            "kills": 5,
+            "killsLeft": 5,
+            "payout": 1,
+            "terms": []
+          }
+        ],
+        "wanted": [
+          {
+            "bountyId": 14,
+            "targetName": "Grimlok Ashveil",
+            "targetFaction": 1,
+            "rewardGold": 75,
+            "posterName": "Slac Jaw",
+            "expiresAt": 1796500000
+          },
+          {
+            "bountyId": 1001,
+            "targetName": "Zoë Brightblade",
+            "targetFaction": 2,
+            "rewardGold": 10000,
+            "posterName": "",
+            "expiresAt": 1796600000
+          }
+        ],
+        "blacklist": [
+          {
+            "name": "Ninja Looter"
+          },
+          {
+            "name": "Zoë Scamwell"
           }
         ]
       }
