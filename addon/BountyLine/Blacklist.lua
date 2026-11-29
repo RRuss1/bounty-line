@@ -2,6 +2,7 @@
 -- The names come in the Bounty Pack (schema 5; Pack.lua keeps them by name). You're warned,
 -- with "<name> is on the guild blacklist", when one invites you, when you're in a group with
 -- one, and in their tooltip. Nothing is ever done for you: no auto-decline, no kick.
+-- /bl blacklist opens the list in the board window (its Blacklist tab).
 local _, ns = ...
 local L = ns.L
 
@@ -80,17 +81,6 @@ function ns.BlacklistGroup()
     end
   end
   return hits
-end
-
--- /bl blacklist
-function ns.PrintBlacklist()
-  local pack = BountyLineDB.pack
-  local names = {}
-  for _, name in pairs(pack and pack.blacklist or {}) do names[#names + 1] = name end
-  table.sort(names)
-  if #names == 0 then return ns.Print(pack and L.BLACKLIST_EMPTY or L.NO_PACK) end
-  ns.Print(L.BLACKLIST_HEADER:format(#names))
-  DEFAULT_CHAT_FRAME:AddMessage("  " .. table.concat(names, ", "))
 end
 
 local function onTooltip(tooltip)

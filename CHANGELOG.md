@@ -2,7 +2,7 @@
 
 ## v0.9.6 (unreleased)
 
-- **Guild blacklist** (spec 5.13). Anyone on Discord adds same-faction players with `/bl blacklist action: add name: reason:` (several names separated by commas); whoever added a name, an officer or an admin takes it off; `action: list` shows it. In game, guildies are warned with "*Name* is on the guild blacklist" when one invites them, is in their group (once per group), and in tooltips. Reasons stay on Discord. `/bl blacklist` in game (and the minimap menu) prints the list.
+- **Guild blacklist** (spec 5.13). Anyone on Discord adds same-faction players with `/bl blacklist action: add name: reason:` (several names separated by commas); whoever added a name, an officer or an admin takes it off; `action: list` shows it. In game, guildies are warned with "*Name* is on the guild blacklist" when one invites them, is in their group (once per group), and in tooltips. Reasons stay on Discord. `/bl blacklist` in game (and the minimap menu) opens the list in the board window's new **Blacklist** tab.
 - Code format: packs schema 5 (blacklist names, written only when the list has one). Older addons read the new packs and ignore the list.
 
 ### Deployer notes

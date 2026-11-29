@@ -63,7 +63,7 @@ The addon learns which guild an enemy is in by seeing them (nameplate, target or
 | `/bl options` | Settings (alerts, sounds, skull, sync and more) |
 | `/bl mark` | Set a bounty on your target (same as right-click → Set Bounty…) |
 | `/bl import` | Paste a Bounty Pack from Discord |
-| `/bl blacklist` | Show the guild blacklist. You're warned when someone on it invites you, is in your group, or is under your mouse |
+| `/bl blacklist` | Show the guild blacklist (the board window's Blacklist tab). You're warned when someone on it invites you, is in your group, or is under your mouse |
 | `/bl list` | Print the open bounties |
 | `/bl last` | Re-open your last kill code |
 | `/bl link` | Link your character to your Discord account |

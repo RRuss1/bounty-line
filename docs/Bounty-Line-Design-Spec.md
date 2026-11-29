@@ -476,7 +476,7 @@ A list of same-faction players the guild warns each other about (ninja looters, 
   1. **An invite** from them (`PARTY_INVITE_REQUEST`), shown with the game's own invite popup. The invite isn't declined for you.
   2. **In a group with them**: they join yours or you join theirs (`GROUP_ROSTER_UPDATE`), once per name until you leave the group.
   3. **Tooltip**: a red line "On the guild blacklist" on a player of your faction.
-  `/bl blacklist` in game prints the list.
+  `/bl blacklist` in game (or the minimap menu) opens the list in the Bounty Board window's **Blacklist** tab, A to Z. Names are added and removed only on Discord, with the command: the channel's messages are never read.
 - **Privacy.** The list stays inside the guild: its Discord, the pack and guild sync. Nothing is ever sent to, or shown to, the players on it, and the addon never acts for the player (no auto-decline, no kick). `/bl forget-me` removes your name as the one who added entries; the entries stay.
 
 ---

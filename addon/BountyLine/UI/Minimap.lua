@@ -51,7 +51,7 @@ function ns.OpenMainMenu(owner)
       ns.OpenBoard(nil, "wanted") -- the Open Seasons table is at the top
       ns.PrintSeasons()
     end)
-    root:CreateButton(entry(L.M_BLACKLIST, "blacklist"), function() ns.PrintBlacklist() end)
+    root:CreateButton(entry(L.M_BLACKLIST, "blacklist"), function() ns.OpenBoard(nil, "blacklist") end)
     root:CreateButton(entry(L.M_IMPORT, "import"), function() ns.OpenImport() end)
     local share = root:CreateButton(entry(L.M_SHARE, "sync"), function() ns.RunCommand("sync") end)
     if not BountyLineDB.pack then disabled(share, L.NO_PACK) end
