@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.9.7 (unreleased)
+## v0.9.7: blacklist channel prompts, styled Blacklist tab
 
 - **Blacklist channel prompts.** A new post in the blacklist channel that starts with a name ("Dano Fury. Needs on all BoE's") gets a reply: "⛔ Add **Dano Fury** to the guild blacklist?" with **Add** and **Not a name**. Anyone can click; nothing is added without a click, and the rest of the post becomes the Discord-only reason. Bot only.
 - **Blacklist tab restyled:** the red cross raid icon on each row and in the heading, blood-red rows, a DO NOT GROUP column. Blank column headers no longer show a red marker (Blacklist and My Kills), and the description fits on one line.
