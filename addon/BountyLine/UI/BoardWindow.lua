@@ -384,11 +384,7 @@ function ns.RefreshBoard()
 
   -- Two tables on the bounty tabs; the kills and blacklist tabs use the whole height for one.
   showTable(frame.seasons, not single)
-  if single then
-    placeTable(frame.main, c, TOP)
-  else
-    placeTable(frame.seasons, c, TOP, SEASON_HEIGHT)
-    placeTable(frame.main, c, TOP + 42 + SEASON_HEIGHT + 14)
+  if not single then
     frame.seasons.title:SetText(L.SEASONS_TABLE:format(#seasons))
     frame.seasons.empty:SetText(#seasons == 0 and (tab == "mine" and L.SEASONS_MINE_EMPTY or L.SEASONS_EMPTY) or "")
     fillTable(frame.seasons, seasons, SEASON_HEADS)
@@ -402,7 +398,7 @@ function ns.RefreshBoard()
   local main = frame.main
 
   if black then
-    frame.heading:SetText(CROSS:format(24) .. " " .. L.TAB_BLACKLIST)
+    frame.heading:SetText(CROSS:format(0) .. " " .. L.TAB_BLACKLIST) -- 0: the icon is the text's height
     frame.summary:SetText(L.BLACKLIST_SUMMARY)
     main.title:SetText(L.BLACKLIST_TABLE:format(#rows))
     main.empty:SetText(#rows == 0 and (BountyLineDB.pack and L.BLACKLIST_EMPTY or L.FIRST_RUN) or "")
@@ -430,6 +426,16 @@ function ns.RefreshBoard()
     local newer = ns.NewerVersion()
     if newer then frame.summary:SetText(L.UPDATE_SHORT:format(newer)) end
     main.empty:SetText(#rows > 0 and "" or pack and L.LIST_EMPTY or L.FIRST_RUN)
+  end
+
+  -- The tables start below the heading and the description, however tall they came out (a long
+  -- description wraps, an icon makes the heading taller), never at a fixed height under them.
+  local top = math.max(TOP, math.ceil(12 + frame.heading:GetStringHeight() + 4 + frame.summary:GetStringHeight() + 14))
+  if single then
+    placeTable(main, c, top)
+  else
+    placeTable(frame.seasons, c, top, SEASON_HEIGHT)
+    placeTable(main, c, top + 42 + SEASON_HEIGHT + 14)
   end
 end
 
